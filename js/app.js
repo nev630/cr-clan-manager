@@ -950,28 +950,35 @@ class ClanManagerApp {
         }
 
         const battlelog = await window.crApi.fetchPlayerBattleLog(m.tag, 1);
-        if (Array.isArray(battlelog) && battlelog.length > 0) {
-          const newTime = battlelog[0].battleTime;
-          const newType = battlelog[0].type || "Battle";
-          const curDate = this.parseDateSafe(m.lastBattleTime);
-          const newDate = this.parseDateSafe(newTime);
+        if (Array.isArray(battlelog)) {
+          // 남이 내 클랜전 보트를 공격한 방어전(boatBattleSide === "defender")은 본인 접속/플레이가 아니므로 제외
+          const realBattles = battlelog.filter(
+            (b) => !(b && b.type === "boatBattle" && b.boatBattleSide === "defender")
+          );
+          if (realBattles.length > 0) {
+            const newTime = realBattles[0].battleTime;
+            const newType = realBattles[0].type || "Battle";
+            const curDate = this.parseDateSafe(m.lastBattleTime);
+            const newDate = this.parseDateSafe(newTime);
 
-          if (newDate && (!curDate || newDate.getTime() !== curDate.getTime())) {
-            m.lastBattleTime = newTime;
-            m.lastBattleType = newType;
-            m._fromCache = false;
-            m._noBattles = false;
-            this.battleLogCache.set(m.tag, {
-              time: newTime,
-              type: newType
-            });
-            hasNewData = true;
-          }
-        } else if (Array.isArray(battlelog) && battlelog.length === 0) {
-          if (!this.battleLogCache.has(m.tag) || this.battleLogCache.get(m.tag).time !== "none") {
-            this.battleLogCache.set(m.tag, { time: "none", type: "None" });
-            m._noBattles = true;
-            hasNewData = true;
+            if (newDate && (!curDate || newDate.getTime() !== curDate.getTime())) {
+              m.lastBattleTime = newTime;
+              m.lastBattleType = newType;
+              m._fromCache = false;
+              m._noBattles = false;
+              this.battleLogCache.set(m.tag, {
+                time: newTime,
+                type: newType
+              });
+              hasNewData = true;
+            }
+          } else {
+            if (!this.battleLogCache.has(m.tag) || this.battleLogCache.get(m.tag).time !== "none") {
+              this.battleLogCache.set(m.tag, { time: "none", type: "None" });
+              m.lastBattleTime = null;
+              m._noBattles = true;
+              hasNewData = true;
+            }
           }
         }
       });
