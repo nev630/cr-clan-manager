@@ -1097,6 +1097,10 @@ class ClanManagerApp {
 
   renderComparisonView(triggerAnimation = false) {
     if (!this.currentData && !this.hasCompareLoaded) return;
+    if (!this.hasRenderedComparison) {
+      triggerAnimation = true;
+      this.hasRenderedComparison = true;
+    }
     let clans = this.compareClansData;
     if (!Array.isArray(clans) || clans.length === 0) {
       clans = window.crApi?.getGalleryClansPreset() || [];
