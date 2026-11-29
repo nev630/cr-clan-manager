@@ -1172,7 +1172,7 @@ class ClanManagerApp {
 
       const isHome = Boolean(c.isHome);
       const barClasses = isHome
-        ? "compare-bar-home bg-gradient-to-t from-[#3d4ac6] to-[#4f5ddb] border-t border-x border-white/20 shadow-[0_4px_14px_rgba(0,0,0,0.25)]"
+        ? "compare-bar-home bg-gradient-to-t from-[#3d4ac6] to-[#4f5ddb] border-t border-x border-white/20"
         : "compare-bar-other";
       const labelColorClass = isHome ? "text-white font-bold" : "compare-other-label font-semibold";
 
@@ -1225,8 +1225,8 @@ class ClanManagerApp {
       const currentVal = c[metricKey] || 0;
       const diffVal = currentVal - homeValue;
 
-      const popClass = triggerAnimation ? "badge-pop" : "";
-      const animStyle = triggerAnimation ? `style="animation-delay: ${0.08 + idx * 0.06}s"` : "";
+      const popClass = "";
+      const animStyle = "";
 
       let diffBadge = `<span class="${popClass} text-slate-500 font-mono text-[11px] font-medium bg-white/[0.04] px-1.5 py-0.5 rounded inline-block" ${animStyle}>기준</span>`;
       if (!isHome) {
