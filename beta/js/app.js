@@ -545,9 +545,8 @@ class ClanManagerApp {
 
     const isLight = !isDark;
 
-    this.renderComparisonView(false);
-
     if (this.currentData) {
+      this.renderComparisonView(false);
       this.applyFilterAndRender(shouldStagger);
     }
   }
@@ -635,7 +634,9 @@ class ClanManagerApp {
     if (this.elements.compareListTitle) this.elements.compareListTitle.textContent = meta.listTitle;
 
     const savedScrollY = window.scrollY || window.pageYOffset || 0;
-    this.renderComparisonView(true);
+    if (this.currentData) {
+      this.renderComparisonView(true);
+    }
     window.scrollTo(0, savedScrollY);
     requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
     setTimeout(() => window.scrollTo(0, savedScrollY), 40);
@@ -1095,6 +1096,7 @@ class ClanManagerApp {
   }
 
   renderComparisonView(triggerAnimation = false) {
+    if (!this.currentData && !this.hasCompareLoaded) return;
     let clans = this.compareClansData;
     if (!Array.isArray(clans) || clans.length === 0) {
       clans = window.crApi?.getGalleryClansPreset() || [];
