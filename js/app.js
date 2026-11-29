@@ -953,27 +953,33 @@ class ClanManagerApp {
     this.applyFilterAndRender(isFirstRender || shouldStaggerList);
   }
 
-  animateNumber(element, targetVal, duration = 650, suffix = "", prefix = "") {
+  animateNumber(element, targetVal, duration = 850, suffix = "", prefix = "") {
     if (!element) return;
     const hasPrevious = element.dataset.currentValue !== undefined;
     const startVal = parseInt(element.dataset.currentValue, 10) || 0;
     if (hasPrevious && startVal === targetVal && element.textContent) return;
     element.dataset.currentValue = targetVal;
 
+    if (element._animFrameId) {
+      cancelAnimationFrame(element._animFrameId);
+      element._animFrameId = null;
+    }
+
     const startTime = performance.now();
     const step = (now) => {
       const elapsed = now - startTime;
       const progress = Math.min(1, elapsed / duration);
-      const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+      const ease = 1 - Math.pow(1 - progress, 3);
       const current = Math.round(startVal + (targetVal - startVal) * ease);
       element.textContent = `${prefix}${current.toLocaleString()}${suffix}`;
       if (progress < 1) {
-        requestAnimationFrame(step);
+        element._animFrameId = requestAnimationFrame(step);
       } else {
+        element._animFrameId = null;
         element.textContent = `${prefix}${targetVal.toLocaleString()}${suffix}`;
       }
     };
-    requestAnimationFrame(step);
+    element._animFrameId = requestAnimationFrame(step);
   }
 
   updateStats(clanData) {
@@ -1004,12 +1010,12 @@ class ClanManagerApp {
 
     const { statTotalMembers, statMemberVacant, statTotalDonations, statAvgDonations, statTodayRate, statTodayCount, chipCountAll, chipCountLow } = this.elements;
 
-    if (statTotalMembers) this.animateNumber(statTotalMembers, totalMembers, 600, " / 50");
-    if (statMemberVacant) statMemberVacant.textContent = `여유 자리: ${50 - totalMembers}석`;
-    if (statTotalDonations) this.animateNumber(statTotalDonations, officialWeeklyDonations, 700);
-    if (statAvgDonations) statAvgDonations.textContent = `1인 평균 ${avgDonations.toLocaleString()}개`;
-    if (statTodayRate) this.animateNumber(statTodayRate, todayRate, 500, "%");
-    if (statTodayCount) statTodayCount.textContent = `24시간 내 ${todayActiveCount}명`;
+    if (statTotalMembers) this.animateNumber(statTotalMembers, totalMembers, 850, " / 50");
+    if (statMemberVacant) this.animateNumber(statMemberVacant, 50 - totalMembers, 850, "석", "여유 자리: ");
+    if (statTotalDonations) this.animateNumber(statTotalDonations, officialWeeklyDonations, 850);
+    if (statAvgDonations) this.animateNumber(statAvgDonations, avgDonations, 850, "개", "1인 평균 ");
+    if (statTodayRate) this.animateNumber(statTodayRate, todayRate, 850, "%");
+    if (statTodayCount) this.animateNumber(statTodayCount, todayActiveCount, 850, "명", "24시간 내 ");
 
     if (chipCountAll) this.animateNumber(chipCountAll, totalMembers, 400);
     if (chipCountLow) this.animateNumber(chipCountLow, lowDonationCount, 400);
