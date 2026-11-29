@@ -137,24 +137,42 @@
               <span class="text-xs font-semibold text-slate-200">주간 지원 기여도 Top 7</span>
             </div>
 
-            <!-- 올림픽 3인 포디움 (단상) - 실시간 렌더링 -->
-            <div id="podium-container" class="flex items-end justify-center gap-2 pt-3 pb-0 px-1 min-h-[130px]">
-              <div class="flex-1 flex flex-col items-center gap-1.5">
-                <div class="skeleton-box w-14 h-3"></div>
-                <div class="skeleton-box w-full h-16 rounded-t-lg"></div>
+            <!-- Top 3 리더보드 카드 - 실시간 렌더링 -->
+            <div id="podium-container" class="flex flex-col gap-2 pt-1">
+              <div class="podium-card rounded-xl px-3 py-2.5">
+                <div class="flex items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div class="skeleton-box w-6 h-5 rounded-md shrink-0"></div>
+                    <div class="skeleton-box h-4 w-20"></div>
+                  </div>
+                  <div class="skeleton-box h-4 w-12 shrink-0"></div>
+                </div>
+                <div class="skeleton-box w-full h-1.5 rounded-full mt-2"></div>
               </div>
-              <div class="flex-1 flex flex-col items-center gap-1.5">
-                <div class="skeleton-box w-16 h-3.5"></div>
-                <div class="skeleton-box w-full h-24 rounded-t-lg"></div>
+              <div class="podium-card rounded-xl px-3 py-2.5">
+                <div class="flex items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div class="skeleton-box w-6 h-5 rounded-md shrink-0"></div>
+                    <div class="skeleton-box h-4 w-24"></div>
+                  </div>
+                  <div class="skeleton-box h-4 w-12 shrink-0"></div>
+                </div>
+                <div class="skeleton-box w-full h-1.5 rounded-full mt-2"></div>
               </div>
-              <div class="flex-1 flex flex-col items-center gap-1.5">
-                <div class="skeleton-box w-14 h-3"></div>
-                <div class="skeleton-box w-full h-12 rounded-t-lg"></div>
+              <div class="podium-card rounded-xl px-3 py-2.5">
+                <div class="flex items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div class="skeleton-box w-6 h-5 rounded-md shrink-0"></div>
+                    <div class="skeleton-box h-4 w-16"></div>
+                  </div>
+                  <div class="skeleton-box h-4 w-12 shrink-0"></div>
+                </div>
+                <div class="skeleton-box w-full h-1.5 rounded-full mt-2"></div>
               </div>
             </div>
 
             <!-- 4위 ~ 7위 러너 리스트: 2x2 그리드 -->
-            <div id="podium-runners-container" class="grid grid-cols-2 gap-1.5 pt-2.5 mt-2.5 border-t border-white/[0.04]">
+            <div id="podium-runners-container" class="grid grid-cols-2 gap-1.5 pt-3 mt-3 border-t border-white/[0.04]">
               <div class="skeleton-box h-8 w-full"></div>
               <div class="skeleton-box h-8 w-full"></div>
               <div class="skeleton-box h-8 w-full"></div>
