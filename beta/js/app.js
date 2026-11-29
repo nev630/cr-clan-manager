@@ -51,8 +51,7 @@ class ClanManagerApp {
     this.lastCompareSyncTime = 0;
     this.syncThrottleMs = 15000;
     this.compareThrottleMs = 30000;
-    this.loadingStartTime = Date.now();
-
+    
     this.init();
   }
 
@@ -165,11 +164,6 @@ class ClanManagerApp {
   }
 
   init() {
-    this.loadingStartTime = Date.now();
-    this.loadingProgress = 0;
-    this.loadingProgressTimer = null;
-    this.artworkPhaseStartedAt = 0;
-    this.loadingReadyPromise = this.initInGameLoadingScreen();
 
     try {
       document.addEventListener("touchstart", () => {}, { passive: true });
@@ -196,7 +190,7 @@ class ClanManagerApp {
     if (window.lucide) window.lucide.createIcons();
 
     this.autoSyncLive(true);
-    setTimeout(() => this.syncCompareLive(true), 1200);
+    setTimeout(() => this.syncCompareLive(true), 300);
 
     setInterval(() => {
       if (document.visibilityState === "visible") {
@@ -238,7 +232,6 @@ class ClanManagerApp {
 
   cacheDOM() {
     this.elements = {
-      initialSyncModal: document.getElementById("initial-sync-modal"),
       searchInput: document.getElementById("search-input"),
       btnSearchClear: document.getElementById("btn-search-clear"),
       sortKeySelect: document.getElementById("sort-key-select"),
@@ -328,259 +321,6 @@ class ClanManagerApp {
         }, 160);
       }
     }
-  }
-
-  probeFirstAvailableAsset(candidates, timeoutMs = 900) {
-    return new Promise((resolve) => {
-      let settled = false;
-      let pending = candidates.length;
-      if (pending === 0) {
-        resolve(null);
-        return;
-      }
-
-      const timer = setTimeout(() => {
-        if (!settled) {
-          settled = true;
-          resolve(null);
-        }
-      }, timeoutMs);
-
-      candidates.forEach((src) => {
-        const img = new Image();
-        img.onload = () => {
-          if (!settled) {
-            settled = true;
-            clearTimeout(timer);
-            resolve(src);
-          }
-        };
-        img.onerror = () => {
-          pending -= 1;
-          if (pending <= 0 && !settled) {
-            settled = true;
-            clearTimeout(timer);
-            resolve(null);
-          }
-        };
-        img.src = src;
-      });
-    });
-  }
-
-  setLoadingProgress(percent) {
-    const clamped = Math.max(0, Math.min(100, Math.round(percent)));
-    this.loadingProgress = clamped;
-    const fillEl = document.getElementById("cr-loading-bar-fill");
-    const textEl = document.getElementById("cr-loading-percent");
-    if (fillEl) fillEl.style.width = `${clamped}%`;
-    if (textEl) textEl.textContent = `${clamped}%`;
-  }
-
-  startLoadingProgressLoop() {
-    if (this.loadingProgressTimer) clearInterval(this.loadingProgressTimer);
-    this.setLoadingProgress(8);
-
-    this.loadingProgressTimer = setInterval(() => {
-      if (this.loadingProgress >= 86) return;
-      const remaining = 86 - this.loadingProgress;
-      const step = Math.max(1, Math.ceil(remaining * 0.14));
-      this.setLoadingProgress(Math.min(86, this.loadingProgress + step));
-    }, 110);
-  }
-
-  async probeAllAvailableAssets(candidates, timeoutMs = 850) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const checks = await Promise.all(
-        candidates.map(async (src) => {
-          try {
-            const res = await fetch(src, { method: "HEAD", signal: controller.signal });
-            return res.ok ? src : null;
-          } catch (e) {
-            return null;
-          }
-        })
-      );
-      return checks.filter(Boolean);
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  async pickRandomArtworkAsset() {
-    // 1순위: artworks.json 목록이 있으면 그중 랜덤 1개 선택
-    try {
-      const controller = new AbortController();
-      const t = setTimeout(() => controller.abort(), 450);
-      const res = await fetch("assets/loading/artworks.json", { cache: "no-store", signal: controller.signal });
-      clearTimeout(t);
-      if (res.ok) {
-        const list = await res.json();
-        if (Array.isArray(list) && list.length > 0) {
-          const valid = list.filter((name) => typeof name === "string" && name.trim());
-          if (valid.length > 0) {
-            const picked = valid[Math.floor(Math.random() * valid.length)].trim();
-            const src = picked.startsWith("assets/") || picked.startsWith("http") ? picked : `assets/loading/${picked}`;
-            const loaded = await this.probeFirstAvailableAsset([src], 900);
-            if (loaded) return loaded;
-          }
-        }
-      }
-    } catch (e) {}
-
-    // 2순위: artwork, artwork1 ~ artwork10 중 업로드된 이미지들을 모두 찾아 랜덤 1개 선택
-    const baseNames = ["artwork", "artwork1", "artwork2", "artwork3", "artwork4", "artwork5", "artwork6", "artwork7", "artwork8", "artwork9", "artwork10"];
-    const exts = ["png", "jpg", "webp", "jpeg"];
-    const candidates = [];
-    baseNames.forEach((name) => {
-      exts.forEach((ext) => {
-        candidates.push(`assets/loading/${name}.${ext}`);
-      });
-    });
-
-    const available = await this.probeAllAvailableAssets(candidates, 850);
-    if (available.length === 0) return null;
-    return available[Math.floor(Math.random() * available.length)];
-  }
-
-  async initInGameLoadingScreen() {
-    this.loadingFinished = false;
-    this.loadingStartTime = Date.now();
-
-    const introImg = document.getElementById("cr-intro-logo-img");
-    const introFallback = document.getElementById("cr-intro-logo-fallback");
-    if (introImg) {
-      if (typeof introImg.decode === "function") {
-        await introImg.decode().catch(() => {});
-      }
-      if (!introImg.complete || introImg.naturalWidth === 0) {
-        introImg.classList.add("hidden");
-        if (introFallback) introFallback.classList.remove("hidden");
-      }
-    }
-
-    const splashWrap = document.getElementById("cr-splash-logo-wrap");
-    const splashHalo = document.getElementById("cr-splash-halo");
-
-    // 컴포지터 스레드 전용 연속 점등 애니메이션 (중간 멈춤 없음)
-    if (splashWrap && typeof splashWrap.animate === "function") {
-      splashWrap.animate(
-        [
-          { opacity: 0.22 },
-          { opacity: 1 }
-        ],
-        {
-          delay: 140,
-          duration: 520,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          fill: "forwards"
-        }
-      );
-    } else if (splashWrap) {
-      splashWrap.style.opacity = "1";
-    }
-
-    if (splashHalo && typeof splashHalo.animate === "function") {
-      splashHalo.animate(
-        [
-          { opacity: 0.18 },
-          { opacity: 0.9 }
-        ],
-        {
-          delay: 140,
-          duration: 560,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          fill: "forwards"
-        }
-      );
-    } else if (splashHalo) {
-      splashHalo.style.opacity = "0.9";
-    }
-
-    // 스플래시 점등이 끝난 뒤 아트워크 탐색/디코딩 시작 (애니메이션 프레임 보호)
-    await new Promise((r) => setTimeout(r, 700));
-    const artworkPromise = this.pickRandomArtworkAsset().then(async (artworkSrc) => {
-      const artworkImg = document.getElementById("cr-artwork-img");
-      const artworkFallback = document.getElementById("cr-artwork-fallback");
-      if (artworkSrc && artworkImg) {
-        artworkImg.src = artworkSrc;
-        artworkImg.classList.remove("hidden");
-        if (artworkFallback) artworkFallback.classList.add("hidden");
-        if (typeof artworkImg.decode === "function") {
-          await artworkImg.decode().catch(() => {});
-        }
-      }
-    });
-
-    await Promise.all([
-      new Promise((r) => setTimeout(r, 320)),
-      artworkPromise
-    ]);
-
-    const splashPhase = document.getElementById("cr-splash-phase");
-    const artworkPhase = document.getElementById("cr-artwork-phase");
-    if (artworkPhase) {
-      artworkPhase.classList.remove("opacity-0");
-      artworkPhase.classList.add("opacity-100", "is-visible");
-    }
-    if (splashPhase) {
-      splashPhase.classList.add("opacity-0", "pointer-events-none");
-    }
-
-    this.artworkPhaseStartedAt = Date.now();
-    this.startLoadingProgressLoop();
-  }
-
-  async finishLoadingScreen() {
-    if (this.loadingFinished) return;
-    this.loadingFinished = true;
-
-    const artworkElapsed = Date.now() - (this.artworkPhaseStartedAt || Date.now());
-    const minArtworkDuration = 450;
-    if (artworkElapsed < minArtworkDuration) {
-      await new Promise((r) => setTimeout(r, minArtworkDuration - artworkElapsed));
-    }
-
-    if (this.loadingProgressTimer) {
-      clearInterval(this.loadingProgressTimer);
-      this.loadingProgressTimer = null;
-    }
-
-    // 100%까지 자연스럽게 채운 뒤 대시보드로 전환
-    const current = this.loadingProgress || 0;
-    if (current < 100) {
-      this.setLoadingProgress(Math.min(96, Math.max(current + 12, 90)));
-      await new Promise((r) => setTimeout(r, 90));
-      this.setLoadingProgress(100);
-    }
-
-    await new Promise((r) => setTimeout(r, 220));
-    await this.hideInitialSyncModal();
-  }
-
-  async hideInitialSyncModal() {
-    const modal = this.elements.initialSyncModal;
-    if (!modal || modal.dataset.dismissed) return;
-    modal.dataset.dismissed = "true";
-
-    modal.style.transition = "opacity 0.32s ease, visibility 0.32s ease";
-    modal.style.opacity = "0";
-    modal.style.pointerEvents = "none";
-
-    this.renderComparisonView(true);
-    if (this.currentData?.memberList) {
-      this.renderPodium(this.currentData.memberList, true);
-      setTimeout(() => {
-        this.elements.podiumContainer?.classList.remove("podium-animate");
-        this.elements.podiumRunnersContainer?.classList.remove("podium-animate");
-      }, 900);
-    }
-
-    setTimeout(() => {
-      modal.classList.add("hidden");
-    }, 340);
   }
 
   bindEvents() {
@@ -1062,25 +802,14 @@ class ClanManagerApp {
     }
     this.lastSyncTime = now;
 
-    const isInitial = !this.elements.initialSyncModal?.dataset?.dismissed;
+    const isInitial = !this.currentData;
     const tag = window.crApi?.settings?.clanTag || "#G890J9JC";
 
     try {
-      const dataFetchPromise = window.crApi.fetchClanFullData(tag, null, isManual);
-
-      if (isInitial && this.loadingReadyPromise) {
-        await this.loadingReadyPromise;
-      }
-
-      const liveData = await dataFetchPromise;
+      const liveData = await window.crApi.fetchClanFullData(tag, null, isManual);
 
       if (liveData && liveData.memberList) {
-        const shouldAnimateManual = isManual && !isInitial;
-        await this.processIncomingClanData(liveData, shouldAnimateManual, isInitial);
-      }
-
-      if (isInitial) {
-        await this.finishLoadingScreen();
+        await this.processIncomingClanData(liveData, true, isInitial);
       }
     } catch (err) {
       console.error("실시간 최신 동기화 실패:", err.message);
@@ -1095,10 +824,6 @@ class ClanManagerApp {
         this.showErrorModal(err);
       } else if (isManual) {
         this.showToast(`데이터 갱신 실패: ${err.message}`, "error");
-      }
-    } finally {
-      if (isInitial) {
-        await this.finishLoadingScreen();
       }
     }
   }
