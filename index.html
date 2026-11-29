@@ -53,7 +53,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <!-- Custom Stylesheet (Cache Busted v1.8.26) -->
-  <link rel="stylesheet" href="css/style.css?v=1.9.24" />
+  <link rel="stylesheet" href="css/style.css?v=1.9.25" />
 </head>
 <body class="app-body text-slate-100 min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
 
@@ -103,20 +103,20 @@
       <section class="grid grid-cols-3 gap-2 lg:gap-3.5 mt-4">
         <div class="surface-card p-2.5 lg:p-4">
           <div class="text-[10px] lg:text-[11px] font-medium text-slate-400 uppercase tracking-wider">전체 클랜원</div>
-          <div class="text-base lg:text-xl font-bold text-white mt-0.5" id="stat-total-members">- / 50</div>
-          <div class="text-[10px] lg:text-xs text-slate-400 mt-0.5 truncate" id="stat-member-vacant">실시간 집계 중...</div>
+          <div class="text-base lg:text-xl font-bold text-white mt-0.5" id="stat-total-members"><span class="skeleton-box inline-block h-5 lg:h-6 w-16 align-middle"></span></div>
+          <div class="text-[10px] lg:text-xs text-slate-400 mt-0.5 truncate" id="stat-member-vacant"><span class="skeleton-box inline-block h-3 w-20 align-middle"></span></div>
         </div>
 
         <div class="surface-card p-2.5 lg:p-4">
           <div class="text-[10px] lg:text-[11px] font-medium text-slate-400 uppercase tracking-wider">주간 총 지원량</div>
-          <div class="text-base lg:text-xl font-bold text-white mt-0.5" id="stat-total-donations">-</div>
-          <div class="text-[10px] lg:text-xs text-slate-400 mt-0.5 truncate" id="stat-avg-donations">1인 평균 계산 중...</div>
+          <div class="text-base lg:text-xl font-bold text-white mt-0.5" id="stat-total-donations"><span class="skeleton-box inline-block h-5 lg:h-6 w-16 align-middle"></span></div>
+          <div class="text-[10px] lg:text-xs text-slate-400 mt-0.5 truncate" id="stat-avg-donations"><span class="skeleton-box inline-block h-3 w-20 align-middle"></span></div>
         </div>
 
         <div class="surface-card p-2.5 lg:p-4">
           <div class="text-[10px] lg:text-[11px] font-medium text-slate-400 uppercase tracking-wider">오늘 활동률</div>
-          <div class="text-base lg:text-xl font-bold text-white mt-0.5" id="stat-today-rate">-%</div>
-          <div class="text-[10px] lg:text-xs text-slate-400 mt-0.5 truncate" id="stat-today-count">24시간 내 집계 중...</div>
+          <div class="text-base lg:text-xl font-bold text-white mt-0.5" id="stat-today-rate"><span class="skeleton-box inline-block h-5 lg:h-6 w-14 align-middle"></span></div>
+          <div class="text-[10px] lg:text-xs text-slate-400 mt-0.5 truncate" id="stat-today-count"><span class="skeleton-box inline-block h-3 w-20 align-middle"></span></div>
         </div>
       </section>
 
@@ -139,11 +139,26 @@
 
             <!-- 올림픽 3인 포디움 (단상) - 실시간 렌더링 -->
             <div id="podium-container" class="flex items-end justify-center gap-2 pt-3 pb-0 px-1 min-h-[130px]">
-              <div class="text-center py-8 text-xs text-slate-500 animate-pulse">실시간 단상 랭킹 집계 중...</div>
+              <div class="flex-1 flex flex-col items-center gap-1.5">
+                <div class="skeleton-box w-14 h-3"></div>
+                <div class="skeleton-box w-full h-16 rounded-t-lg"></div>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-1.5">
+                <div class="skeleton-box w-16 h-3.5"></div>
+                <div class="skeleton-box w-full h-24 rounded-t-lg"></div>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-1.5">
+                <div class="skeleton-box w-14 h-3"></div>
+                <div class="skeleton-box w-full h-12 rounded-t-lg"></div>
+              </div>
             </div>
 
             <!-- 4위 ~ 7위 러너 리스트: 2x2 그리드 -->
             <div id="podium-runners-container" class="grid grid-cols-2 gap-1.5 pt-2.5 mt-2.5 border-t border-white/[0.04]">
+              <div class="skeleton-box h-8 w-full"></div>
+              <div class="skeleton-box h-8 w-full"></div>
+              <div class="skeleton-box h-8 w-full"></div>
+              <div class="skeleton-box h-8 w-full"></div>
             </div>
           </div>
 
@@ -159,7 +174,11 @@
                 </div>
               </div>
               <div class="chart-container-compare relative" id="compare-chart-container">
-                <div id="compare-bars-stage" class="w-full h-full relative"></div>
+                <div id="compare-bars-stage" class="w-full h-full relative flex items-end justify-around gap-4 px-4 pt-4 pb-2">
+                  <div class="skeleton-box w-12 h-24"></div>
+                  <div class="skeleton-box w-12 h-32"></div>
+                  <div class="skeleton-box w-12 h-28"></div>
+                </div>
               </div>
             </div>
 
@@ -169,6 +188,9 @@
                 <h3 class="text-xs font-semibold text-white" id="compare-list-title">클랜별 핵심 현황 및 지원량 격차</h3>
               </div>
               <div class="divide-y divide-white/[0.04] flex-1 flex flex-col justify-around" id="compare-summary-list">
+                <div class="p-3 flex items-center justify-between gap-2"><div class="skeleton-box h-4 w-24"></div><div class="skeleton-box h-4 w-16"></div></div>
+                <div class="p-3 flex items-center justify-between gap-2"><div class="skeleton-box h-4 w-24"></div><div class="skeleton-box h-4 w-16"></div></div>
+                <div class="p-3 flex items-center justify-between gap-2"><div class="skeleton-box h-4 w-24"></div><div class="skeleton-box h-4 w-16"></div></div>
               </div>
             </div>
           </div>
@@ -233,14 +255,24 @@
                   </tr>
                 </thead>
                 <tbody id="member-table-body">
-                  <!-- JavaScript 렌더링 -->
+                  <tr><td class="text-center"><div class="skeleton-box h-4 w-5 mx-auto"></div></td><td><div class="skeleton-box h-4 w-28"></div></td><td class="text-center"><div class="skeleton-box h-4 w-24 mx-auto"></div></td><td class="text-right"><div class="skeleton-box h-4 w-12 ml-auto"></div></td></tr>
+                  <tr><td class="text-center"><div class="skeleton-box h-4 w-5 mx-auto"></div></td><td><div class="skeleton-box h-4 w-28"></div></td><td class="text-center"><div class="skeleton-box h-4 w-24 mx-auto"></div></td><td class="text-right"><div class="skeleton-box h-4 w-12 ml-auto"></div></td></tr>
+                  <tr><td class="text-center"><div class="skeleton-box h-4 w-5 mx-auto"></div></td><td><div class="skeleton-box h-4 w-28"></div></td><td class="text-center"><div class="skeleton-box h-4 w-24 mx-auto"></div></td><td class="text-right"><div class="skeleton-box h-4 w-12 ml-auto"></div></td></tr>
+                  <tr><td class="text-center"><div class="skeleton-box h-4 w-5 mx-auto"></div></td><td><div class="skeleton-box h-4 w-28"></div></td><td class="text-center"><div class="skeleton-box h-4 w-24 mx-auto"></div></td><td class="text-right"><div class="skeleton-box h-4 w-12 ml-auto"></div></td></tr>
+                  <tr><td class="text-center"><div class="skeleton-box h-4 w-5 mx-auto"></div></td><td><div class="skeleton-box h-4 w-28"></div></td><td class="text-center"><div class="skeleton-box h-4 w-24 mx-auto"></div></td><td class="text-right"><div class="skeleton-box h-4 w-12 ml-auto"></div></td></tr>
+                  <tr><td class="text-center"><div class="skeleton-box h-4 w-5 mx-auto"></div></td><td><div class="skeleton-box h-4 w-28"></div></td><td class="text-center"><div class="skeleton-box h-4 w-24 mx-auto"></div></td><td class="text-right"><div class="skeleton-box h-4 w-12 ml-auto"></div></td></tr>
                 </tbody>
               </table>
             </div>
 
             <!-- 모바일 전용 고밀도 카드 리스트 (1024px 미만) -->
             <div class="block lg:hidden divide-y divide-white/[0.04]" id="member-mobile-list">
-              <!-- JavaScript 렌더링 -->
+              <div class="p-3 flex items-center justify-between gap-3"><div class="space-y-1.5 flex-1"><div class="skeleton-box h-4 w-28"></div><div class="skeleton-box h-3 w-36"></div></div><div class="skeleton-box h-5 w-12 shrink-0"></div></div>
+              <div class="p-3 flex items-center justify-between gap-3"><div class="space-y-1.5 flex-1"><div class="skeleton-box h-4 w-28"></div><div class="skeleton-box h-3 w-36"></div></div><div class="skeleton-box h-5 w-12 shrink-0"></div></div>
+              <div class="p-3 flex items-center justify-between gap-3"><div class="space-y-1.5 flex-1"><div class="skeleton-box h-4 w-28"></div><div class="skeleton-box h-3 w-36"></div></div><div class="skeleton-box h-5 w-12 shrink-0"></div></div>
+              <div class="p-3 flex items-center justify-between gap-3"><div class="space-y-1.5 flex-1"><div class="skeleton-box h-4 w-28"></div><div class="skeleton-box h-3 w-36"></div></div><div class="skeleton-box h-5 w-12 shrink-0"></div></div>
+              <div class="p-3 flex items-center justify-between gap-3"><div class="space-y-1.5 flex-1"><div class="skeleton-box h-4 w-28"></div><div class="skeleton-box h-3 w-36"></div></div><div class="skeleton-box h-5 w-12 shrink-0"></div></div>
+              <div class="p-3 flex items-center justify-between gap-3"><div class="space-y-1.5 flex-1"><div class="skeleton-box h-4 w-28"></div><div class="skeleton-box h-3 w-36"></div></div><div class="skeleton-box h-5 w-12 shrink-0"></div></div>
             </div>
 
         <!-- 빈 검색/필터 결과 안내 + 원클릭 초기화 -->
@@ -255,6 +287,14 @@
         </div>
       </div>
     </div>
+
+    <!-- 팬 콘텐츠 정책 면책 공지 푸터 -->
+    <footer class="mt-8 pt-4 pb-2 border-t border-white/[0.06] text-center">
+      <p class="text-[11px] leading-relaxed text-slate-400">
+        해당 자료는 비공식적이며 슈퍼셀에 의해 승인되지 않았습니다. 더 자세한 정보는
+        <a href="https://supercell.com/en/fan-content-policy/ko/" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-200 transition">슈퍼셀 팬 콘텐츠 정책(www.supercell.com/en/fan-content-policy/ko)</a>을 참조해 주시기 바랍니다.
+      </p>
+    </footer>
 
   </div>
 
@@ -310,52 +350,7 @@
     </div>
   </div>
 
-  <!-- 7. 초기 실시간 동기화 오버레이 (인게임 스타일 2단계 로딩 화면) -->
-  <div id="initial-sync-modal" class="fixed inset-0 z-50 bg-black overflow-hidden select-none">
-    <!-- Phase 1: 검은 배경 + 중앙 원형 후광 + 로고 반짝 등장 -->
-    <div id="cr-splash-phase" class="absolute inset-0 z-20 bg-black flex items-center justify-center px-6 transition-opacity duration-300">
-      <div id="cr-splash-halo" class="cr-splash-halo" aria-hidden="true"></div>
-      <div id="cr-splash-logo-wrap" class="cr-splash-logo-wrap relative z-10 flex items-center justify-center">
-        <img id="cr-intro-logo-img" src="assets/loading/intro-logo.png" alt="Good Fellas" class="w-[160px] sm:w-[190px] h-auto object-contain pointer-events-none select-none" />
-        <div id="cr-intro-logo-fallback" class="hidden flex flex-col items-center gap-2.5 text-center">
-          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-400 to-amber-600 p-[2px] shadow-[0_0_32px_rgba(251,191,36,0.35)]">
-            <div class="w-full h-full rounded-[14px] bg-[#0b1020] flex items-center justify-center">
-              <svg class="w-9 h-9 sm:w-11 sm:h-11 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M3 18h18v2H3v-2zm0-2l2-9 4.5 3.5L12 4l2.5 6.5L19 7l2 9H3z"/>
-              </svg>
-            </div>
-          </div>
-          <span class="text-xl sm:text-2xl font-black tracking-[0.18em] text-white uppercase">GOOD FELLAS</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Phase 2: 아트워크 + 하단 풀폭 인게임 로딩바 & 랜덤 TIP -->
-    <div id="cr-artwork-phase" class="absolute inset-0 z-10 bg-black flex items-center justify-center opacity-0 transition-opacity duration-500">
-      <div class="relative w-full h-full max-w-[460px] overflow-hidden bg-black">
-        <div id="cr-artwork-fallback" class="absolute inset-0 cr-artwork-fallback-bg"></div>
-        <img id="cr-artwork-img" alt="Loading Artwork" class="hidden absolute inset-0 w-full h-full object-cover object-center cr-artwork-zoom pointer-events-none select-none" />
-        <div class="absolute inset-0 cr-artwork-vignette pointer-events-none"></div>
-
-        <!-- 하단 인게임 HUD: 상단 걸침 퍼센트 + 풀폭 직사각 로딩바 -->
-        <div class="absolute inset-x-0 bottom-0 pb-[max(14px,env(safe-area-inset-bottom))] flex flex-col items-center pointer-events-none">
-
-          <div class="relative w-full">
-            <span id="cr-loading-percent" class="cr-loading-percent absolute left-1/2 -top-3.5 -translate-x-1/2 z-10 text-[20px] sm:text-[22px] leading-none font-black text-white tabular-nums tracking-tight">
-              0%
-            </span>
-            <div class="cr-loading-bar-track relative w-full h-[20px] sm:h-[22px] overflow-hidden">
-              <div id="cr-loading-bar-fill" class="cr-loading-bar-fill h-full" style="width: 0%;">
-                <div class="cr-loading-shimmer"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 8. 동기화 실패 에러 알림 팝업 모달 (GPU 스프링 트랜지션 연동) -->
+  <!-- 7. 동기화 실패 에러 알림 팝업 모달 (GPU 스프링 트랜지션 연동) -->
   <div id="sync-error-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4" aria-hidden="true">
     <div class="modal-panel surface-card p-6 rounded-2xl max-w-xs w-full mx-4 text-center border border-red-500/30 shadow-2xl">
       <div class="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-3.5">
@@ -379,11 +374,11 @@
     </div>
   </div>
 
-  <!-- 9. 플로팅 글래스모피즘 토스트 컨테이너 -->
+  <!-- 8. 플로팅 글래스모피즘 토스트 컨테이너 -->
   <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-max max-w-[90vw]"></div>
 
   <!-- Scripts with Cache Busting v1.8.26 -->
   <script src="js/api.js?v=1.9.2"></script>
-  <script src="js/app.js?v=1.9.24"></script>
+  <script src="js/app.js?v=1.9.25"></script>
 </body>
 </html>
