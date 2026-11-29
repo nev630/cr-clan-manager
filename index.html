@@ -219,10 +219,10 @@
             <!-- 좌측: 필터 칩 (전체 및 지원 저조) -->
             <div class="flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
               <button class="filter-chip active text-xs" data-filter="all" onclick="window.app.setFilterTab('all', this)">
-                전체 <span class="text-slate-400 ml-1 font-mono text-[11px]" id="chip-count-all">47</span>
+                전체 <span class="text-slate-400 ml-1 font-mono text-[11px]" id="chip-count-all"><span class="skeleton-box inline-block h-3 w-5 align-middle"></span></span>
               </button>
               <button class="filter-chip text-xs" data-filter="low-donations" onclick="window.app.setFilterTab('low-donations', this)">
-                지원 저조 (50 미만) <span class="text-amber-400 ml-1 font-mono text-[11px]" id="chip-count-low">0</span>
+                지원 저조 (50 미만) <span class="text-amber-400 ml-1 font-mono text-[11px]" id="chip-count-low"><span class="skeleton-box inline-block h-3 w-4 align-middle"></span></span>
               </button>
             </div>
 

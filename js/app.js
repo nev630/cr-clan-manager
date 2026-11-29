@@ -590,7 +590,9 @@ class ClanManagerApp {
       compareCard.classList.remove("hidden");
       if (btnCompare) btnCompare.className = "flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white/[0.08] text-white transition";
       if (btnPodium) btnPodium.className = "flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition";
-      this.renderComparisonView(true);
+      if (this.currentData) {
+        this.renderComparisonView(true);
+      }
     } else {
       podiumCard.classList.remove("hidden");
       compareCard.classList.add("hidden", "lg:block");
@@ -846,7 +848,9 @@ class ClanManagerApp {
     } catch (e) {
       console.warn("갤클 비교 실시간 조회 오류 (프리셋 유지):", e.message);
     } finally {
-      this.renderComparisonView(false);
+      if (this.currentData) {
+        this.renderComparisonView(false);
+      }
     }
   }
 
